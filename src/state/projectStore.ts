@@ -22,7 +22,7 @@ export function newProject(name = "Новая карусель"): Project {
   return {
     id: uid(),
     name,
-    canvasSize: CANVAS_SIZES["4:5"],
+    canvasSize: CANVAS_SIZES["post-4-5"],
     slides: [emptySlide()],
   };
 }
@@ -176,8 +176,26 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   setCanvasSize: (size) =>
     set((s) => {
       const entry = snapshot(s);
+      const old = s.project.canvasSize;
+      const scaleX = size.width / old.width;
+      const scaleY = size.height / old.height;
+      const scaleFont = (scaleX + scaleY) / 2;
+      const slides = s.project.slides.map((sl) => ({
+        ...sl,
+        layers: sl.layers.map((l) => {
+          const scaled: Layer = {
+            ...l,
+            x: l.x * scaleX,
+            y: l.y * scaleY,
+            width: l.width * scaleX,
+            height: l.height * scaleY,
+          };
+          if (scaled.type === "text") scaled.fontSize = Math.round(scaled.fontSize * scaleFont);
+          return scaled;
+        }),
+      }));
       return {
-        project: { ...s.project, canvasSize: size },
+        project: { ...s.project, canvasSize: size, slides },
         past: [...s.past, entry].slice(-MAX_HISTORY),
         future: [],
       };

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useProjectStore } from "../state/projectStore";
-import { CANVAS_SIZES } from "../types";
+import { CANVAS_PRESETS, CANVAS_SIZES } from "../types";
 import { downloadProjectFile, readProjectFile } from "../lib/storage";
 
 export function TopBar({
@@ -28,9 +28,10 @@ export function TopBar({
   const loadFileRef = useRef<HTMLInputElement>(null);
 
   const sizeKey =
-    Object.entries(CANVAS_SIZES).find(
-      ([, v]) => v.width === project.canvasSize.width && v.height === project.canvasSize.height
-    )?.[0] ?? "4:5";
+    CANVAS_PRESETS.find(
+      (p) => p.width === project.canvasSize.width && p.height === project.canvasSize.height
+    )?.key ?? CANVAS_PRESETS[0].key;
+  const groups = Array.from(new Set(CANVAS_PRESETS.map((p) => p.group)));
 
   return (
     <div className="top-bar">
@@ -51,8 +52,15 @@ export function TopBar({
 
       <div className="top-bar-group">
         <select value={sizeKey} onChange={(e) => setCanvasSize(CANVAS_SIZES[e.target.value])}>
-          <option value="4:5">4:5 · 1080×1350</option>
-          <option value="1:1">1:1 · 1080×1080</option>
+          {groups.map((group) => (
+            <optgroup key={group} label={group}>
+              {CANVAS_PRESETS.filter((p) => p.group === group).map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.label} · {p.width}×{p.height}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </select>
         <label className="safe-zone-toggle">
           <input type="checkbox" checked={showSafeZone} onChange={onToggleSafeZone} />

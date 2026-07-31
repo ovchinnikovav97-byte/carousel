@@ -66,10 +66,24 @@ export type Slide = {
 
 export type CanvasSize = { width: number; height: number };
 
-export const CANVAS_SIZES: Record<string, CanvasSize> = {
-  "4:5": { width: 1080, height: 1350 },
-  "1:1": { width: 1080, height: 1080 },
+export type CanvasPreset = {
+  key: string;
+  label: string;
+  group: "Пост" | "Reels и Истории";
+  width: number;
+  height: number;
 };
+
+export const CANVAS_PRESETS: CanvasPreset[] = [
+  { key: "post-4-5", label: "Портрет 4:5 (рекомендуется)", group: "Пост", width: 1080, height: 1350 },
+  { key: "post-1-1", label: "Квадрат 1:1", group: "Пост", width: 1080, height: 1080 },
+  { key: "post-1.91-1", label: "Альбомный 1.91:1", group: "Пост", width: 1080, height: 566 },
+  { key: "reels-cover", label: "Обложка Reels / Истории 9:16", group: "Reels и Истории", width: 1080, height: 1920 },
+];
+
+export const CANVAS_SIZES: Record<string, CanvasSize> = Object.fromEntries(
+  CANVAS_PRESETS.map((p) => [p.key, { width: p.width, height: p.height }])
+);
 
 export type Project = {
   id: string;
